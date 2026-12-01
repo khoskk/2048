@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2048</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1 class="title">2048</h1>
+      <div class="score">
+        <span class="score-label">Счет</span>
+        <span class="score-value" id="score">0</span>
+      </div>
+    </header>
+
+    <div class="controls">
+      <button class="btn" id="undo-btn" type="button">Отменить ход</button>
+      <button class="btn" id="restart-btn" type="button">Начать заново</button>
+      <button class="btn" id="records-btn" type="button">Рекорды</button>
+    </div>
+
+    <div class="board" id="board">
+      <div class="grid" id="grid"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="game-over" id="game-over" hidden>
+        <p class="game-over-title">Игра окончена</p>
+        <p class="game-over-message" id="game-over-message"></p>
+        <form class="record-form" id="record-form">
+          <input class="name-input" id="name-input" type="text" placeholder="Ваше имя" maxlength="20" required>
+          <button class="btn" type="submit">Сохранить результат</button>
+        </form>
+        <button class="btn" id="again-btn" type="button">&#8635; Начать заново</button>
+      </div>
+    </div>
+
+    <p class="hint">Двигайте плитки стрелками на клавиатуре.</p>
+  </main>
+
+  <div class="modal" id="records-modal" hidden>
+    <div class="modal-window">
+      <h2 class="modal-title">Таблица лидеров</h2>
+      <table class="records" id="records-table">
+        <thead>
+          <tr>
+            <th>Имя</th>
+            <th>Очки</th>
+            <th>Дата</th>
+          </tr>
+        </thead>
+        <tbody id="records-body"></tbody>
+      </table>
+      <p class="records-empty" id="records-empty">Рекордов пока нет</p>
+      <button class="btn" id="close-btn" type="button">Закрыть</button>
+    </div>
+  </div>
+</body>
+</html>
