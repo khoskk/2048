@@ -123,6 +123,7 @@ body {
   border-radius: var(--radius);
   background-color: var(--board);
   user-select: none;
+  touch-action: none;
 }
 
 .grid {

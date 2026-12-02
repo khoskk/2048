@@ -264,6 +264,7 @@ document.addEventListener('keydown', (event) => {
   if (direction === undefined || event.target === nameInput) {
     return;
   }
+  event.preventDefault();
   makeMove(direction);
 });
 
