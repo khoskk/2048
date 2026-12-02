@@ -1,6 +1,7 @@
 const gridElement = document.getElementById('grid');
 const tilesElement = document.getElementById('tiles');
 const scoreElement = document.getElementById('score');
+const undoButton = document.getElementById('undo-btn');
 const restartButton = document.getElementById('restart-btn');
 const gameOverElement = document.getElementById('game-over');
 const gameOverMessage = document.getElementById('game-over-message');
@@ -54,11 +55,12 @@ function updateGameOver() {
 function render() {
   renderTiles();
   scoreElement.textContent = game.score;
+  undoButton.disabled = game.previous === null || game.over;
   updateGameOver();
 }
 
 function newGame() {
-  game = { grid: createEmptyGrid(), score: 0, over: false };
+  game = { grid: createEmptyGrid(), score: 0, previous: null, over: false };
   addRandomTiles(game.grid, randomInt(1, 3));
   render();
 }
@@ -71,10 +73,21 @@ function makeMove(direction) {
   if (isSameGrid(result.grid, game.grid)) {
     return;
   }
+  game.previous = { grid: game.grid, score: game.score };
   game.grid = result.grid;
   game.score += result.points;
   addRandomTiles(game.grid, randomInt(1, 2));
   game.over = !canMove(game.grid);
+  render();
+}
+
+function undoMove() {
+  if (game.previous === null || game.over) {
+    return;
+  }
+  game.grid = game.previous.grid;
+  game.score = game.previous.score;
+  game.previous = null;
   render();
 }
 
@@ -86,6 +99,7 @@ document.addEventListener('keydown', (event) => {
   makeMove(direction);
 });
 
+undoButton.addEventListener('click', undoMove);
 restartButton.addEventListener('click', newGame);
 againButton.addEventListener('click', newGame);
 
