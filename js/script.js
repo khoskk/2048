@@ -9,6 +9,39 @@ const againButton = document.getElementById('again-btn');
 
 let game = null;
 
+function isValidGrid(grid) {
+  return Array.isArray(grid) && grid.length === gridSize && grid.every((line) => {
+    return Array.isArray(line) && line.length === gridSize && line.every((value) => {
+      return Number.isInteger(value) && value >= 0;
+    });
+  });
+}
+
+function loadGame() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(gameKey));
+    if (!saved || !isValidGrid(saved.grid) || typeof saved.score !== 'number') {
+      return null;
+    }
+    let previous = null;
+    if (saved.previous && isValidGrid(saved.previous.grid) && typeof saved.previous.score === 'number') {
+      previous = { grid: saved.previous.grid, score: saved.previous.score };
+    }
+    return {
+      grid: saved.grid,
+      score: saved.score,
+      previous: previous,
+      over: !canMove(saved.grid)
+    };
+  } catch (error) {
+    return null;
+  }
+}
+
+function saveGame(game) {
+  localStorage.setItem(gameKey, JSON.stringify(game));
+}
+
 function createEl(tag, className, text) {
   const el = document.createElement(tag);
   el.className = className;
@@ -62,6 +95,7 @@ function render() {
 function newGame() {
   game = { grid: createEmptyGrid(), score: 0, previous: null, over: false };
   addRandomTiles(game.grid, randomInt(1, 3));
+  saveGame(game);
   render();
 }
 
@@ -78,6 +112,7 @@ function makeMove(direction) {
   game.score += result.points;
   addRandomTiles(game.grid, randomInt(1, 2));
   game.over = !canMove(game.grid);
+  saveGame(game);
   render();
 }
 
@@ -88,6 +123,7 @@ function undoMove() {
   game.grid = game.previous.grid;
   game.score = game.previous.score;
   game.previous = null;
+  saveGame(game);
   render();
 }
 
@@ -104,4 +140,9 @@ restartButton.addEventListener('click', newGame);
 againButton.addEventListener('click', newGame);
 
 createCells();
-newGame();
+game = loadGame();
+if (game === null) {
+  newGame();
+} else {
+  render();
+}
