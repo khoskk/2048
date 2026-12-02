@@ -1,3 +1,4 @@
+const boardElement = document.getElementById('board');
 const gridElement = document.getElementById('grid');
 const tilesElement = document.getElementById('tiles');
 const scoreElement = document.getElementById('score');
@@ -18,6 +19,8 @@ const closeButton = document.getElementById('close-btn');
 let game = null;
 let tileElements = [];
 let animationTimer = null;
+let touchStartX = null;
+let touchStartY = null;
 
 function isValidGrid(grid) {
   return Array.isArray(grid) && grid.length === gridSize && grid.every((line) => {
@@ -262,6 +265,32 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   makeMove(direction);
+});
+
+boardElement.addEventListener('touchstart', (event) => {
+  if (event.touches.length !== 1) {
+    touchStartX = null;
+    return;
+  }
+  touchStartX = event.touches[0].clientX;
+  touchStartY = event.touches[0].clientY;
+});
+
+boardElement.addEventListener('touchend', (event) => {
+  if (touchStartX === null) {
+    return;
+  }
+  const dx = event.changedTouches[0].clientX - touchStartX;
+  const dy = event.changedTouches[0].clientY - touchStartY;
+  touchStartX = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < swipeDistance) {
+    return;
+  }
+  if (Math.abs(dx) > Math.abs(dy)) {
+    makeMove(dx > 0 ? 'right' : 'left');
+  } else {
+    makeMove(dy > 0 ? 'down' : 'up');
+  }
 });
 
 undoButton.addEventListener('click', undoMove);
