@@ -99,3 +99,21 @@ function isSameGrid(first, second) {
     return line.every((value, col) => value === second[row][col]);
   });
 }
+
+function canMove(grid) {
+  for (let row = 0; row < gridSize; row++) {
+    for (let col = 0; col < gridSize; col++) {
+      const value = grid[row][col];
+      if (value === 0) {
+        return true;
+      }
+      if (col + 1 < gridSize && grid[row][col + 1] === value) {
+        return true;
+      }
+      if (row + 1 < gridSize && grid[row + 1][col] === value) {
+        return true;
+      }
+    }
+  }
+  return false;
+}

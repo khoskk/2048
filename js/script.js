@@ -1,6 +1,10 @@
 const gridElement = document.getElementById('grid');
 const tilesElement = document.getElementById('tiles');
 const scoreElement = document.getElementById('score');
+const restartButton = document.getElementById('restart-btn');
+const gameOverElement = document.getElementById('game-over');
+const gameOverMessage = document.getElementById('game-over-message');
+const againButton = document.getElementById('again-btn');
 
 let game = null;
 
@@ -42,18 +46,27 @@ function renderTiles() {
   });
 }
 
+function updateGameOver() {
+  gameOverElement.hidden = !game.over;
+  gameOverMessage.textContent = 'Ходов больше нет. Ваш счет: ' + game.score;
+}
+
 function render() {
   renderTiles();
   scoreElement.textContent = game.score;
+  updateGameOver();
 }
 
 function newGame() {
-  game = { grid: createEmptyGrid(), score: 0 };
+  game = { grid: createEmptyGrid(), score: 0, over: false };
   addRandomTiles(game.grid, randomInt(1, 3));
   render();
 }
 
 function makeMove(direction) {
+  if (game.over) {
+    return;
+  }
   const result = moveGrid(game.grid, direction);
   if (isSameGrid(result.grid, game.grid)) {
     return;
@@ -61,6 +74,7 @@ function makeMove(direction) {
   game.grid = result.grid;
   game.score += result.points;
   addRandomTiles(game.grid, randomInt(1, 2));
+  game.over = !canMove(game.grid);
   render();
 }
 
@@ -71,6 +85,9 @@ document.addEventListener('keydown', (event) => {
   }
   makeMove(direction);
 });
+
+restartButton.addEventListener('click', newGame);
+againButton.addEventListener('click', newGame);
 
 createCells();
 newGame();
