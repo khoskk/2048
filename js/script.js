@@ -207,8 +207,8 @@ document.addEventListener('keydown', (event) => {
     }
     return;
   }
-  const direction = directions[event.key];
-  if (direction === undefined || event.target === nameInput) {
+  const direction = directions[event.code];
+  if (direction === undefined || event.ctrlKey || event.altKey || event.metaKey || event.target === nameInput) {
     return;
   }
   event.preventDefault();

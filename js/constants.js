@@ -9,5 +9,9 @@ const directions = {
   ArrowLeft: 'left',
   ArrowRight: 'right',
   ArrowUp: 'up',
-  ArrowDown: 'down'
+  ArrowDown: 'down',
+  KeyA: 'left',
+  KeyD: 'right',
+  KeyW: 'up',
+  KeyS: 'down'
 };
