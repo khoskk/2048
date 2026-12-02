@@ -1,5 +1,7 @@
 const gridSize = 4;
 const gameKey = 'game-2048';
+const recordsKey = 'records-2048';
+const recordsLimit = 10;
 
 const directions = {
   ArrowLeft: 'left',
