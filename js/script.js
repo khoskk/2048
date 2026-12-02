@@ -16,6 +16,8 @@ const recordsEmpty = document.getElementById('records-empty');
 const closeButton = document.getElementById('close-btn');
 
 let game = null;
+let tileElements = [];
+let animationTimer = null;
 
 function isValidGrid(grid) {
   return Array.isArray(grid) && grid.length === gridSize && grid.every((line) => {
@@ -85,14 +87,20 @@ function createCells() {
   }
 }
 
+function hasCell(cells, row, col) {
+  return cells.some((cell) => cell.row === row && cell.col === col);
+}
+
 function setPosition(tile, row, col) {
   tile.style.setProperty('--row', row);
   tile.style.setProperty('--col', col);
 }
 
-function renderTiles() {
+function renderTiles(newTiles, mergedTiles) {
   tilesElement.textContent = '';
+  tileElements = [];
   game.grid.forEach((line, row) => {
+    tileElements.push([]);
     line.forEach((value, col) => {
       if (value === 0) {
         return;
@@ -101,9 +109,16 @@ function renderTiles() {
       if (value > 2048) {
         className = 'tile tile-super';
       }
+      if (hasCell(newTiles, row, col)) {
+        className += ' tile-new';
+      }
+      if (hasCell(mergedTiles, row, col)) {
+        className += ' tile-merged';
+      }
       const tile = createEl('div', className, value);
       setPosition(tile, row, col);
       tilesElement.append(tile);
+      tileElements[row][col] = tile;
     });
   });
 }
@@ -118,25 +133,37 @@ function updateGameOver() {
   }
 }
 
-function render() {
-  renderTiles();
+function render(newTiles, mergedTiles) {
+  renderTiles(newTiles, mergedTiles);
   scoreElement.textContent = game.score;
   undoButton.disabled = game.previous === null || game.over;
   updateGameOver();
 }
 
+function stopAnimation() {
+  clearTimeout(animationTimer);
+  animationTimer = null;
+}
+
 function newGame() {
+  stopAnimation();
   game = { grid: createEmptyGrid(), score: 0, previous: null, over: false, recordSaved: false };
-  addRandomTiles(game.grid, randomInt(1, 3));
+  const newTiles = addRandomTiles(game.grid, randomInt(1, 3));
   saveGame(game);
   recordForm.reset();
-  render();
+  render(newTiles, []);
 }
 
 function makeMove(direction) {
   if (game.over || !recordsModal.hidden) {
     return;
   }
+  if (animationTimer !== null) {
+    stopAnimation();
+    render([], []);
+    tilesElement.offsetWidth;
+  }
+
   const result = moveGrid(game.grid, direction);
   if (isSameGrid(result.grid, game.grid)) {
     return;
@@ -144,21 +171,30 @@ function makeMove(direction) {
   game.previous = { grid: game.grid, score: game.score };
   game.grid = result.grid;
   game.score += result.points;
-  addRandomTiles(game.grid, randomInt(1, 2));
+  const newTiles = addRandomTiles(game.grid, randomInt(1, 2));
   game.over = !canMove(game.grid);
   saveGame(game);
-  render();
+
+  scoreElement.textContent = game.score;
+  result.moves.forEach((move) => {
+    setPosition(tileElements[move.from.row][move.from.col], move.to.row, move.to.col);
+  });
+  animationTimer = setTimeout(() => {
+    animationTimer = null;
+    render(newTiles, result.merged);
+  }, moveDuration);
 }
 
 function undoMove() {
   if (game.previous === null || game.over) {
     return;
   }
+  stopAnimation();
   game.grid = game.previous.grid;
   game.score = game.previous.score;
   game.previous = null;
   saveGame(game);
-  render();
+  render([], []);
 }
 
 function formatDate(isoDate) {
@@ -246,5 +282,5 @@ game = loadGame();
 if (game === null) {
   newGame();
 } else {
-  render();
+  render([], []);
 }
